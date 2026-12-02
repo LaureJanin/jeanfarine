@@ -1,11 +1,17 @@
 import "./styles/home.scss";
-import { useState, useEffect } from "react";
+import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import useApparition from "../hooks/useApparition";
 import dramas from "../assets/images/data/dramas.json";
+import agenda from "../assets/images/data/agenda.json";
+import Lightbox from "../components/Lightbox/Lightbox";
 
-const DUREE_SLIDE = 6000;
+const CREATION = 1997;
+const EMAIL = "jean.farine@free.fr";
+const TELEPHONE = { affiche: "06 52 18 45 40", lien: "+33652184540" };
 
-// Images sélectionnées pour le slider
-const sliderImages = [
+// Photos de la mosaïque. Les légendes viennent de la pièce qui les contient.
+const photosMosaique = [
   "photos/fenwick/Palmes_Schutz_c.jpg",
   "photos/jaouiBacri/Pieces_Un_air_famille2.jpg",
   "photos/ionesco/DSC_9227.jpg",
@@ -18,199 +24,299 @@ const sliderImages = [
   "photos/kacimi/IMG_1861.jpeg"
 ];
 
+const mosaique = photosMosaique.map((photo) => {
+  const piece = dramas.find((d) => d.image === photo || d.pictures.includes(photo));
+  return {
+    src: `/${photo}`,
+    // La grille affiche des recadrages allégés (public/photos/galerie/…),
+    // la lightbox recharge la photo d'origine.
+    vignette: `/${photo.replace(/^photos\//, "photos/galerie/")}`,
+    alt: piece ? `${piece.title} — photo de scène` : "Photo de scène"
+  };
+});
+
+// Les créations les plus récentes en premier.
+const spectacles = [...dramas].reverse();
+
+const chiffres = [
+  { valeur: new Date().getFullYear() - CREATION, libelle: "ans de théâtre" },
+  { valeur: dramas.length, libelle: "pièces montées" },
+  { valeur: dramas[dramas.length - 1].year, libelle: "dernière création" }
+];
+
+// Prochain événement, ou à défaut le plus récent déjà passé.
+const aujourdhui = new Date().toISOString().slice(0, 10);
+const evenement = agenda.find((e) => e.fin >= aujourdhui) ?? agenda[agenda.length - 1];
+const aVenir = evenement.fin >= aujourdhui;
+
+// La vidéo d'ouverture est une décoration : on l'évite si l'on peut craindre
+// qu'elle gêne (mouvement réduit, écran étroit, économie de données).
+function videoAutorisee() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (!window.matchMedia("(min-width: 1001px)").matches) return false;
+  return !navigator.connection?.saveData;
+}
+
 function Home() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [enPause, setEnPause] = useState(false);
-  // loading="lazy" ne différerait rien ici : les dix diapositives sont
-  // superposées dans la zone visible. On ne pose donc l'image que sur la photo
-  // courante et la suivante, préchargée pendant l'affichage de la précédente.
-  const [photosPosees, setPhotosPosees] = useState(() => new Set([0, 1]));
+  const [avecVideo] = useState(videoAutorisee);
+  const [videoPrete, setVideoPrete] = useState(false);
+  const [agrandie, setAgrandie] = useState(null);
+  const declencheur = useRef(null);
+  const rail = useRef(null);
 
-  useEffect(() => {
-    const suivante = (currentSlide + 1) % sliderImages.length;
-    setPhotosPosees((prev) =>
-      prev.has(currentSlide) && prev.has(suivante)
-        ? prev
-        : new Set(prev).add(currentSlide).add(suivante)
-    );
-  }, [currentSlide]);
+  useApparition();
 
-  const allerA = (index) => {
-    setCurrentSlide((index + sliderImages.length) % sliderImages.length);
+  const defiler = (sens) => {
+    const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rail.current?.scrollBy({
+      left: sens * rail.current.clientWidth * 0.8,
+      behavior: reduit ? "auto" : "smooth"
+    });
   };
 
-  // currentSlide fait partie des dépendances pour que le compte à rebours
-  // reparte de zéro après une navigation manuelle.
-  useEffect(() => {
-    if (enPause) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ouvrir = (index, event) => {
+    declencheur.current = event.currentTarget;
+    setAgrandie(index);
+  };
 
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % sliderImages.length);
-    }, DUREE_SLIDE);
-
-    return () => clearInterval(interval);
-  }, [enPause, currentSlide]);
-
-  const gererClavier = (event) => {
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      allerA(currentSlide - 1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      allerA(currentSlide + 1);
-    }
+  const fermer = () => {
+    setAgrandie(null);
+    declencheur.current?.focus();
   };
 
   return (
-      <section id="home">
-        <h1>Bienvenue sur le site des Jean Farine</h1>
-        <div
-          className="slider"
-          role="region"
-          aria-roledescription="carrousel"
-          aria-label="Photos des spectacles de la troupe"
-          onMouseEnter={() => setEnPause(true)}
-          onMouseLeave={() => setEnPause(false)}
-          onFocus={() => setEnPause(true)}
-          onBlur={() => setEnPause(false)}
-          onKeyDown={gererClavier}
-        >
-          <div className="slides">
-            {sliderImages.map((image, index) => (
-              <div
-                key={image}
-                className={`slide ${index === currentSlide ? 'active' : ''}`}
-                style={
-                  photosPosees.has(index)
-                    ? { backgroundImage: `url("${image}")` }
-                    : undefined
-                }
-                aria-hidden={index !== currentSlide}
-              />
-            ))}
-          </div>
-
-          <div className="pastilles">
-            {sliderImages.map((image, index) => (
-              <button
-                key={image}
-                type="button"
-                className={index === currentSlide ? 'active' : ''}
-                onClick={() => allerA(index)}
-                aria-label={`Afficher la photo ${index + 1} sur ${sliderImages.length}`}
-                aria-current={index === currentSlide}
-              />
-            ))}
-          </div>
-
-          <div className="jeanfarine">
-            <h2>JEAN FARINE ?</h2>
-            <p>
-              Ce terme populaire vient du théâtre de la farce, où l'acteur joue un
-              imbécile dont la figure enfarinée lui a vallu le nom de <br />«
-              Jean-Farine ».
-              <br />
-              On le nomme aussi Pierrot.
-            </p>
-          </div>
+    <section id="home">
+      {/* La photo ne sert qu'en l'absence de vidéo : sinon elle s'affichait
+          un instant avant que la vidéo ne prenne sa place. */}
+      <div
+        className="hero"
+        style={
+          avecVideo ? undefined : { backgroundImage: 'url("/photos/kacimi/Austerlitz1_DxO.jpg")' }
+        }
+      >
+        {avecVideo && (
+          <video
+            className={`hero-video${videoPrete ? " prete" : ""}`}
+            src="/videos/hero.mp4"
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
+            onLoadedData={() => setVideoPrete(true)}
+          />
+        )}
+        <div className="hero-texte">
+          <p className="surtitre">Théâtre amateur · Saint Germain Nuelles · depuis {CREATION}</p>
+          <h1>Les Jean Farine</h1>
+          <a href="#actualite" className="hero-lien">Les actualités</a>
         </div>
+      </div>
 
+      <div className="intro apparition">
         <div className="qui-sommes-nous">
+          <h2>Qui sommes-nous ?</h2>
           <p>
-            <span className="nom">Qui sommes-nous ?</span> La troupe Les Jean Farine a été créée en 1997 à Saint Germain
-            Nuelles par un groupe de parents d'élèves. Amateurs passionnés de théâtre, nous jouons différentes pièces tout
+            La troupe Les Jean Farine a été créée en {CREATION} à Saint Germain Nuelles par un groupe
+            de parents d'élèves. Amateurs passionnés de théâtre, nous jouons différentes pièces tout
             public dans lesquelles l'humour tient souvent le premier rôle.
           </p>
         </div>
 
-        <div className="actualite">
-          <h2>Actualités</h2>
+        <div className="jeanfarine">
+          <h2>Jean Farine ?</h2>
+          <p>
+            Ce terme populaire vient du théâtre de la farce, où l'acteur joue un imbécile dont la
+            figure enfarinée lui a valu le nom de « Jean-Farine ». On le nomme aussi Pierrot.
+          </p>
+        </div>
 
-          <div className="box two-columns">
-            <div className="photo">
-              <img
-                src="affiche-festival-theatre-amateur-2026.jpg"
-                alt="Affiche : 9e Festival de théâtre amateur 2026, présenté par La Treille et Les Jean Farine, salle de spectacle L’Écrin à Saint Germain Nuelles les 27, 28 et 29 novembre 2026."
-              />
-            </div>
-            <div className="infos">
-              <h3>Prochainement : 9e Festival de théâtre amateur</h3>
+        <ul className="chiffres">
+          {chiffres.map((chiffre) => (
+            <li key={chiffre.libelle}>
+              <strong>{chiffre.valeur}</strong>
+              <span>{chiffre.libelle}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="actualite apparition" id="actualite">
+        <h2>Actualités</h2>
+
+        {!aVenir && (
+          <p className="sans-date">
+            Aucune nouvelle date annoncée pour le moment. Pour être prévenu,{" "}
+            <a href={`mailto:${EMAIL}`}>écrivez-nous</a>.
+          </p>
+        )}
+
+        <div className="box two-columns">
+          <div className="photo">
+            <img src={`/${evenement.affiche}`} alt={evenement.altAffiche} />
+          </div>
+          <div className="infos">
+            <h3>
+              {aVenir ? "Prochainement : " : "Retour sur : "}
+              {evenement.titre}
+            </h3>
+
+            {evenement.presente && (
               <div className="auteurs">
                 <p>
-                  Présenté par : <span className="nom">La Treille</span> et{" "}
-                  <span className="nom">Les Jean Farine</span>
+                  Présenté par :{" "}
+                  {evenement.presente.map((nom, index) => (
+                    <span key={nom}>
+                      {index > 0 && " et "}
+                      <span className="nom">{nom}</span>
+                    </span>
+                  ))}
                 </p>
               </div>
+            )}
 
-              <div className="dates">
-                <p>Vendredi 27, samedi 28 et dimanche 29 novembre 2026</p>
-              </div>
+            <div className="dates">
+              <p>{evenement.dates}</p>
+            </div>
 
-              <div className="lieu">
-                <p className="nom">Salle de spectacle L’Écrin</p>
-                <p>Esplanade des Anciens Combattants</p>
-                <p>Bourg de Nuelles — 69210 SAINT GERMAIN NUELLES</p>
-              </div>
+            <div className="lieu">
+              <p className="nom">{evenement.lieu}</p>
+              {evenement.adresse.map((ligne) => (
+                <p key={ligne}>{ligne}</p>
+              ))}
+            </div>
 
+            {aVenir && evenement.tarifs && (
               <div className="duree-tarif">
                 <p>Tarifs :</p>
                 <ul>
-                  <li>
-                    <span className="nom">10 €</span> le billet à l’unité
-                  </li>
-                  <li>
-                    <span className="nom">8 €</span> pour les adhérents de La Treille et des Jean
-                    Farine, les moins de 18 ans et les étudiants
-                  </li>
-                  <li>
-                    <span className="nom">40 €</span> le pass festival (non nominatif)
-                  </li>
+                  {evenement.tarifs.map((tarif) => (
+                    <li key={tarif.prix}>
+                      <span className="nom">{tarif.prix}</span> {tarif.texte}
+                    </li>
+                  ))}
                 </ul>
               </div>
+            )}
 
-              <div className="resume">
-                <p>Sept spectacles en trois jours dans la nouvelle salle L’Écrin.</p>
-                <p>
-                  Les Jean Farine y jouent « Tous mes rêves partent de gare d’Austerlitz » le
-                  dimanche 29 novembre à 11h.
-                </p>
-                <p>
-                  Mâchon offert après les spectacles du samedi et du dimanche matin, et Le Troquet
-                  du Festival ouvert toute la journée en dehors des représentations.
-                </p>
-              </div>
+            <div className="resume">
+              {(aVenir ? evenement.avant : evenement.apres).map((paragraphe) => (
+                <p key={paragraphe}>{paragraphe}</p>
+              ))}
+            </div>
 
-              <div className="button">
+            <div className="button">
+              {aVenir && evenement.billetterie && (
                 <a
-                  href="https://www.helloasso.com/associations/la-treille/evenements/festival-de-theatre-amateur-2026"
+                  href={evenement.billetterie}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="button-reservation"
-                  aria-label="Ouvrir la billetterie du festival dans un nouvel onglet"
+                  aria-label="Ouvrir la billetterie dans un nouvel onglet"
                 >
                   Réservez vos places
                 </a>
+              )}
 
+              {evenement.depliant && (
                 <a
-                  href="/depliant-festival-theatre-amateur-2026.pdf"
+                  href={evenement.depliant.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="button-depliant"
-                  aria-label="Ouvrir le dépliant du festival au format PDF dans un nouvel onglet"
+                  aria-label="Ouvrir le dépliant au format PDF dans un nouvel onglet"
                 >
-                  Le dépliant complet <span className="poids">PDF, 3,4 Mo</span>
+                  Le dépliant complet <span className="poids">{evenement.depliant.poids}</span>
                 </a>
-              </div>
-
-              <p className="renseignements">
-                Renseignements : <a href="mailto:jean.farine@free.fr">jean.farine@free.fr</a> —{" "}
-                <a href="tel:+33652184540">06 52 18 45 40</a>
-              </p>
+              )}
             </div>
+
+            <p className="renseignements">
+              Renseignements : <a href={`mailto:${EMAIL}`}>{EMAIL}</a> —{" "}
+              <a href={`tel:${TELEPHONE.lien}`}>{TELEPHONE.affiche}</a>
+            </p>
           </div>
         </div>
-      </section>
+      </div>
+
+      <div className="spectacles apparition">
+        <div className="entete">
+          <h2>Nos spectacles</h2>
+          <Link to="/dramas" className="lien-tout">Toutes nos réalisations →</Link>
+        </div>
+
+        <div className="rail-conteneur">
+          <ul className="rail" ref={rail}>
+            {spectacles.map((drama) => (
+              <li key={drama.id}>
+                <Link
+                  to={`/picture?drama=${encodeURIComponent(drama.title)}`}
+                  className="carte"
+                >
+                  <img
+                    src={`/${drama.thumbnail ?? drama.image}`}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="legende">
+                    <span className="annee">{drama.year}</span>
+                    <span className="titre">{drama.title}</span>
+                    <span className="auteur">{drama.author}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="fleches">
+            <button type="button" aria-label="Spectacles précédents" onClick={() => defiler(-1)}>
+              ‹
+            </button>
+            <button type="button" aria-label="Spectacles suivants" onClick={() => defiler(1)}>
+              ›
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="mosaique apparition">
+        <h2>En scène</h2>
+        <div className="photos">
+          {mosaique.map((photo, index) => (
+            <button
+              key={photo.src}
+              type="button"
+              className="tuile"
+              aria-label={`Agrandir : ${photo.alt}`}
+              onClick={(event) => ouvrir(index, event)}
+            >
+              <img src={photo.vignette} alt="" loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="contact apparition">
+        <h2>Envie de nous rejoindre ?</h2>
+        <p>
+          Une question, une envie de monter sur scène ou de nous donner un coup de main en
+          coulisses ? Écrivez-nous ou appelez-nous.
+        </p>
+        <div className="actions">
+          <a href={`mailto:${EMAIL}`} className="bouton-plein">Nous écrire</a>
+          <a href={`tel:${TELEPHONE.lien}`} className="bouton-contour">{TELEPHONE.affiche}</a>
+        </div>
+      </div>
+
+      {agrandie !== null && (
+        <Lightbox
+          images={mosaique}
+          depart={agrandie}
+          titre="Les Jean Farine en scène"
+          onFermer={fermer}
+        />
+      )}
+    </section>
   );
 }
 

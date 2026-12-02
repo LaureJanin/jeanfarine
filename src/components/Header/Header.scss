@@ -1,182 +1,173 @@
 #header {
-  position: relative;
+  // Barre qui reste en haut au défilement, translucide sur le fond de la page.
+  position: sticky;
+  top: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  animation-name: border-anim;
-  animation-duration: 2s;
-  animation-timing-function: ease-out;
-  animation-fill-mode: forwards;
-  // Contenu contenu dans une bande centrée : évite que logo et menu s'écartent
-  // indéfiniment sur les grands écrans, tout en laissant le séparateur pleine largeur.
-  padding: .875rem max(2rem, calc((100% - 1150px) / 2)) 1rem;
+  // Contenu dans une bande centrée : évite que logo et menu s'écartent
+  // indéfiniment sur les grands écrans.
+  padding: 0.7rem max(2rem, calc((100% - 1150px) / 2));
   margin-bottom: 2rem;
+  background-color: rgba(18, 13, 9, 0.8);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
   .header {
     display: flex;
     align-items: center;
+
+    .marque {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      color: #fff;
+      text-decoration: none;
+
+      &:focus-visible {
+        outline: 2px solid #fedd58;
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+    }
+
     .logo-jf {
       display: block;
-      width: clamp(62px, 6vw, 80px);
+      width: 52px;
       height: auto;
     }
+
+    .nom-troupe {
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.01em;
+    }
+
     .burger {
       display: none;
       background-color: transparent;
       border: none;
     }
   }
-  nav {
-    ul {
-      display: flex;
-      align-items: center;
-      list-style: none;
-      gap: clamp(1.25rem, 2.5vw, 2.5rem);
-      li {
-        .festival {
-          color: rgb(252, 83, 91);
-          text-transform: none;
-          font-family:"arial";
-          font-style: italic;
-          font-weight: 800;
 
-        }
-        a {
-          color: beige;
-          font-size:18px;
-          text-decoration:none;
-          text-transform: uppercase;
-          position:relative;
-          transition: all 0.5s ease-in-out;
-          &::before {
-          content: attr(data-item);
-          transition: 0.5s;
-          color: #fedd58;
+  nav ul {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+
+    a {
+      position: relative;
+      padding: 0.4rem 0;
+      color: rgba(245, 245, 220, 0.75);
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      transition: color 0.25s ease;
+
+      &:hover {
+        color: #fff;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #fedd58;
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+
+      // Page courante : couleur et filet doré.
+      &.active {
+        color: #fedd58;
+
+        &::after {
+          content: "";
           position: absolute;
-          width: 0;
-          overflow: hidden;
-         }
-          &:hover {
-            &::before {
-              width: 100%;
-              transition: all 0.5s ease-in-out;
-            }
-          }
-          // Page courante : rien ne la signalait, les quatre liens étaient
-          // identiques d'un bout à l'autre du site.
-          &.active {
-            color: #fedd58;
-            &::after {
-              content: "";
-              position: absolute;
-              left: 0;
-              right: 0;
-              bottom: -0.45rem;
-              height: 1px;
-              background-color: #fedd58;
-            }
-          }
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 2px;
+          background-color: #fedd58;
         }
       }
     }
-  }
-
-  // Séparateur pleine largeur sous le header, en écho à celui du footer.
-  #HeadDecoration {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(
-      270deg,
-      rgba(233, 68, 68, 0) 12.24%,
-      yellow 49.95%,
-      rgba(233, 68, 68, 0) 90.93%
-    );
-  }
-}
-
-@keyframes border-anim {
-  from {
-    clip-path: polygon(0% 0%, 0% 100%, 0% 100%, 0% 0%);
-    }
-  to {
-    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
   }
 }
 
 @media (max-width: 900px) {
   #header {
     display: block;
-    padding: 1rem 1.25rem 1.25rem;
+    padding: 0.6rem 1.25rem;
     margin-bottom: 1.5rem;
+
     .header {
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap:3rem;
+
+      .logo-jf {
+        width: 44px;
+      }
+
+      .nom-troupe {
+        font-size: 1.15rem;
+      }
+
       .burger {
         display: block;
+        width: 40px;
+        height: 40px;
         padding: 0;
-        width: 30px;
-        height: 30px;
-        :hover {
-          cursor: pointer;
-        }
+        cursor: pointer;
+
+        // Trois barres fines qui se croisent à l'ouverture.
         .burger-bar,
-        .burger-bar::before,
-        .burger-bar::after {
-          display: block;
-          width: 30px;
-          height: 3px;
-          position: relative;
-          border-radius: 3px;
-          background-color: yellow;
-          transition: all 0.5s ease-in-out;
-        }
-        .burger-bar::before,
-        .burger-bar::after {
-          content: "";
-          position: absolute;
-          left: 0;
-        }
-        .burger-bar::before {
-          transform: translateY(-12px);
-        }
-
-        .burger-bar::after {
-          transform: translateY(12px);
-        }
-
-        .burger-bar-checked,
-        .burger-bar-checked::before,
-        .burger-bar-checked::after {
-          display: block;
-          width: 30px;
-          height: 3px;
-          position: relative;
-          border-radius: 3px;
-          background-color: yellow;
-          transition: all 0.5s ease-in-out;
-        }
-        .burger-bar-checked::before,
-        .burger-bar-checked::after {
-          content: "";
-          position: absolute;
-          left: 0;
-        }
         .burger-bar-checked {
-          width: 0;
+          display: block;
+          position: relative;
+          width: 24px;
+          height: 2px;
+          margin: 0 auto;
+          border-radius: 2px;
+          background-color: beige;
+          transition: all 0.4s ease-in-out;
+        }
+
+        .burger-bar::before,
+        .burger-bar::after,
+        .burger-bar-checked::before,
+        .burger-bar-checked::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          width: 24px;
+          height: 2px;
+          border-radius: 2px;
+          background-color: beige;
+          transition: all 0.4s ease-in-out;
+        }
+
+        .burger-bar::before {
+          transform: translateY(-8px);
+        }
+
+        .burger-bar::after {
+          transform: translateY(8px);
+        }
+
+        .burger-bar-checked {
           background-color: transparent;
         }
+
         .burger-bar-checked::before {
           transform: rotate(45deg);
         }
+
         .burger-bar-checked::after {
           transform: rotate(-45deg);
         }
       }
     }
+
     // max-height plutôt qu'une hauteur fixe : le panneau s'adapte au nombre de liens.
     // visibility retire en plus les liens du parcours clavier : replié, le menu
     // les masquait à l'œil mais la tabulation les traversait toujours. La
@@ -185,26 +176,27 @@
       overflow: hidden;
       max-height: 0;
       visibility: hidden;
-      transition: max-height 0.6s ease-in-out, visibility 0.6s;
+      transition: max-height 0.5s ease-in-out, visibility 0.5s;
+
       ul {
-        background-color: rgb(49, 52, 52);
-        border-radius: 8px;
         flex-direction: column;
-        align-items: center;
-        gap: 1.5rem;
-        margin-top: 1rem;
-        padding: 1.5rem 1rem;
-        li {
-          a {
-            color:#fedd58;
-           }
-           a:active {
-            background-color: #fedd58;
-            color: #fff;
+        align-items: stretch;
+        gap: 0;
+        padding: 0.5rem 0 0.75rem;
+
+        a {
+          display: block;
+          padding: 0.9rem 0;
+          font-size: 1.05rem;
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+          &.active::after {
+            display: none;
           }
         }
       }
     }
+
     .heightNav {
       max-height: 30rem;
       visibility: visible;

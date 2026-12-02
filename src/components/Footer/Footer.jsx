@@ -5,7 +5,6 @@ function Footer() {
 
     return (
         <footer id="footer">
-            <div id="footDecoration"></div>
             <p className="troupe">
                 Les Jean Farine — troupe de théâtre amateur,{" "}
                 <span>Saint Germain Nuelles</span>

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "festival-2026",
+    "titre": "9e Festival de théâtre amateur",
+    "debut": "2026-11-27",
+    "fin": "2026-11-29",
+    "dates": "Vendredi 27, samedi 28 et dimanche 29 novembre 2026",
+    "presente": ["La Treille", "Les Jean Farine"],
+    "lieu": "Salle de spectacle L’Écrin",
+    "adresse": [
+      "Esplanade des Anciens Combattants",
+      "Bourg de Nuelles — 69210 SAINT GERMAIN NUELLES"
+    ],
+    "affiche": "affiche-festival-theatre-amateur-2026.jpg",
+    "altAffiche": "Affiche : 9e Festival de théâtre amateur 2026, présenté par La Treille et Les Jean Farine, salle de spectacle L’Écrin à Saint Germain Nuelles les 27, 28 et 29 novembre 2026.",
+    "tarifs": [
+      { "prix": "10 €", "texte": "le billet à l’unité" },
+      {
+        "prix": "8 €",
+        "texte": "pour les adhérents de La Treille et des Jean Farine, les moins de 18 ans et les étudiants"
+      },
+      { "prix": "40 €", "texte": "le pass festival (non nominatif)" }
+    ],
+    "avant": [
+      "Sept spectacles en trois jours dans la nouvelle salle L’Écrin.",
+      "Les Jean Farine y jouent « Tous mes rêves partent de gare d’Austerlitz » le dimanche 29 novembre à 11h.",
+      "Mâchon offert après les spectacles du samedi et du dimanche matin, et Le Troquet du Festival ouvert toute la journée en dehors des représentations."
+    ],
+    "apres": [
+      "Sept spectacles en trois jours dans la nouvelle salle L’Écrin.",
+      "Les Jean Farine y ont joué « Tous mes rêves partent de gare d’Austerlitz » le dimanche 29 novembre à 11h."
+    ],
+    "billetterie": "https://www.helloasso.com/associations/la-treille/evenements/festival-de-theatre-amateur-2026",
+    "depliant": { "url": "/depliant-festival-theatre-amateur-2026.pdf", "poids": "PDF, 3,4 Mo" }
+  }
+]

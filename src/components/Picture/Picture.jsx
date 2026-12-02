@@ -47,7 +47,10 @@ function Picture() {
 
   return (
     <div id="picture">
-      <h1>Galerie de photos</h1>
+      <header className="entete-page">
+        <p className="surtitre">Photos et vidéos</p>
+        <h1>Galerie de photos</h1>
+      </header>
 
       <nav className="filtres" aria-label="Choisir une pièce">
         <button

@@ -4,13 +4,14 @@ import "./styles/legal.scss";
 // entreprises, SIREN 921277349.
 // Le téléphone est volontairement absent : la LCEN l'exige, l'association a
 // choisi de ne pas en publier. Ce n'est pas un oubli.
-// Reste à renseigner avant mise en ligne : le nom des photographes.
-const AC = () => <span className="a-completer">à compléter</span>;
 
 function Legal() {
 	return (
 		<section id="legal">
-			<h1>Mentions légales</h1>
+			<header className="entete-page">
+				<p className="surtitre">Informations légales</p>
+				<h1>Mentions légales</h1>
+			</header>
 
 			<div className="corps">
 				<article>
@@ -85,9 +86,7 @@ function Legal() {
 					<dl>
 						<div>
 							<dt>Photographies des spectacles</dt>
-							<dd>
-								<AC />
-							</dd>
+							<dd>Jacques Janin</dd>
 						</div>
 						<div>
 							<dt>Conception et développement</dt>

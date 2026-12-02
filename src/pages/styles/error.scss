@@ -1,18 +1,30 @@
 #notFound {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+    padding-bottom: 5rem;
+    text-align: left;
+
+    .retour {
+        display: inline-block;
+        margin-left: var(--bande);
+        padding: 0.7rem 1.5rem;
+        color: var(--encre);
+        font-weight: 700;
+        text-decoration: none;
+        background-color: var(--or);
+        border-radius: 999px;
+        transition: background-color 0.3s ease;
+
+        &:hover {
+            background-color: #e6c84a;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--or);
+            outline-offset: 3px;
+        }
+    }
 
     .notFoundContainer {
-        width: 40%;
-    }
-}
-
-@media screen and (max-width: 700px) {
-    #notFound {
-        .notFoundContainer {
-            width: 90%;
-        }
+        width: min(360px, 90%);
+        margin: 3rem 0 0 var(--bande);
     }
 }

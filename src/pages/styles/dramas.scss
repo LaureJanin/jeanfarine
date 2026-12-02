@@ -1,25 +1,11 @@
-$jaune: #fedd58;
-$beige: beige;
-$bande: 1150px;
-
 #dramas {
-    .chapeau {
-        max-width: 34rem;
-        margin: 0 auto 3rem;
-        padding: 0 1rem;
-        font-size: 0.95rem;
-        font-style: italic;
-        line-height: 1.6;
-        color: rgba(245, 245, 220, 0.6);
-    }
+    color: beige;
 
     .grid {
-        max-width: $bande;
-        margin: 0 auto;
-        padding: 0 clamp(1rem, 4vw, 2rem) 4rem;
+        margin: 0 var(--bande) 5rem;
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 1.5rem;
+        gap: 1.25rem;
     }
 
     // Une vraie fiche modale : avant, l'image de fond faisait seule office de
@@ -59,10 +45,10 @@ $bande: 1150px;
             overflow-y: auto;
             padding: clamp(2rem, 5vw, 3rem) clamp(1.5rem, 5vw, 3rem);
             text-align: left;
-            color: $beige;
-            background: rgba(20, 14, 10, 0.92);
-            border: 1px solid rgba(254, 221, 88, 0.35);
-            border-radius: 4px;
+            color: beige;
+            background: rgba(18, 13, 9, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
             box-shadow: 0 12px 50px rgba(0, 0, 0, 0.7);
             animation: ficheMonte 0.4s ease-out;
         }
@@ -77,19 +63,19 @@ $bande: 1150px;
             font-family: inherit;
             font-size: 1.6rem;
             line-height: 1;
-            color: $beige;
-            background: rgba(54, 44, 44, 0.5);
-            border: 1px solid rgba(245, 245, 220, 0.2);
+            color: beige;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
             cursor: pointer;
             transition: color 0.2s ease, background-color 0.2s ease;
 
             &:hover {
-                color: $jaune;
-                background: rgba(54, 44, 44, 0.9);
+                color: var(--or);
+                background: rgba(255, 255, 255, 0.12);
             }
 
             &:focus-visible {
-                outline: 2px solid $jaune;
+                outline: 2px solid var(--or);
                 outline-offset: 3px;
             }
         }
@@ -97,23 +83,22 @@ $bande: 1150px;
         .annee {
             font-size: 0.8rem;
             letter-spacing: 0.14em;
-            color: rgba(254, 221, 88, 0.85);
+            color: var(--or);
         }
 
         h2 {
-            font-family: Georgia, "Times New Roman", serif;
-            font-style: italic;
-            font-weight: normal;
-            font-size: clamp(1.5rem, 4vw, 2.1rem);
+            font-family: var(--serif);
+            font-weight: 500;
+            font-size: clamp(1.6rem, 4vw, 2.3rem);
             line-height: 1.2;
-            color: $jaune;
+            color: #fff;
             margin: 0.35rem 0;
             padding-right: 2.5rem;
         }
 
         .auteur {
-            font-size: 0.9rem;
-            color: rgba(245, 245, 220, 0.6);
+            font-size: 0.95rem;
+            color: rgba(245, 245, 220, 0.7);
         }
 
         .generique {
@@ -122,14 +107,14 @@ $bande: 1150px;
             gap: 0.5rem 2.5rem;
             margin: 1.75rem 0;
             padding: 1rem 0;
-            border-top: 1px solid rgba(245, 245, 220, 0.15);
-            border-bottom: 1px solid rgba(245, 245, 220, 0.15);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 
             dt {
                 font-size: 0.7rem;
                 letter-spacing: 0.1em;
                 text-transform: uppercase;
-                color: rgba(245, 245, 220, 0.45);
+                color: rgba(245, 245, 220, 0.5);
             }
 
             dd {
@@ -141,23 +126,20 @@ $bande: 1150px;
         .lien-galerie {
             display: inline-flex;
             align-items: center;
-            gap: 0.6rem;
-            padding: 0.6rem 1.2rem;
-            font-size: 0.85rem;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: $jaune;
-            border: 1px solid rgba(254, 221, 88, 0.5);
-            border-radius: 2rem;
-            transition: color 0.25s ease, background-color 0.25s ease;
+            padding: 0.6rem 1.25rem;
+            color: var(--or);
+            text-decoration: none;
+            border: 1px solid rgba(254, 221, 88, 0.55);
+            border-radius: 999px;
+            transition: color 0.3s ease, background-color 0.3s ease;
 
             &:hover {
-                color: #241d1d;
-                background: $jaune;
+                color: var(--encre);
+                background: var(--or);
             }
 
             &:focus-visible {
-                outline: 2px solid $jaune;
+                outline: 2px solid var(--or);
                 outline-offset: 3px;
             }
         }

@@ -33,6 +33,93 @@
   // Presse pour que les quatre pages aient le même rythme.
   --cadence: 70ms;
   --apparition: 500ms;
+
+  // Palette et typographie des pages refaites (Accueil, Histoire).
+  --or: #fedd58;
+  --encre: #120d09;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  // Même bande que le header et le footer.
+  --bande: max(2rem, calc((100% - 1150px) / 2));
+}
+
+// Pages refaites : fond uni, sans lucioles, et contenu collé au header. Les
+// autres pages gardent pour l'instant leur fond (posé sur la racine, d'où :has).
+$refaites: "#home, #history, #dramas, #picture, #press, #legal, #notFound";
+
+:root:has(#{$refaites}) {
+  background: var(--encre);
+}
+
+#root:has(#{$refaites}) {
+  .firefly {
+    display: none;
+  }
+
+  #header {
+    margin-bottom: 0;
+  }
+}
+
+// En-tête commun des pages refaites : petit sur-titre, grand titre serif aligné
+// à gauche, et éventuellement un chapeau. Remplace le style global des h1
+// (italique, révélation en balayage), d'où le #root pour la spécificité.
+#root .entete-page {
+  margin: 3.5rem var(--bande) 2.5rem;
+  text-align: left;
+
+  .surtitre {
+    margin-bottom: 0.75rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--or);
+  }
+
+  h1 {
+    padding: 0;
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.05;
+    color: #fff;
+    animation: none;
+    clip-path: none;
+  }
+
+  .chapeau {
+    max-width: 38rem;
+    margin-top: 1.25rem;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: rgba(245, 245, 220, 0.75);
+  }
+
+  @media screen and (max-width: 800px) {
+    margin-top: 2.5rem;
+  }
+}
+
+// Les éléments portant « apparition » se révèlent en entrant dans l'écran
+// (classe « visible » ajoutée par le hook useApparition).
+.apparition {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+
+  &.visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apparition {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 @keyframes entreeEnCascade {

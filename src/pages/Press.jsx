@@ -26,11 +26,13 @@ function Press() {
 
   return (
     <div id="press">
-      <h1>On en parle…</h1>
-
-      <p className="chapeau">
-        Ce que la presse locale a écrit sur nos spectacles, depuis la première en 1999.
-      </p>
+      <header className="entete-page">
+        <p className="surtitre">Revue de presse</p>
+        <h1>On en parle…</h1>
+        <p className="chapeau">
+          Ce que la presse locale a écrit sur nos spectacles, depuis la première en 1999.
+        </p>
+      </header>
 
       <ul className="revue">
         {avecArticles.map((drama, index) => {

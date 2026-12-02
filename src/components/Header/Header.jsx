@@ -19,8 +19,9 @@ function Header() {
   return (
     <header id="header">
       <div className="header">
-        <Link to="/" aria-label="Accueil">
+        <Link to="/" className="marque" aria-label="Accueil">
           <LogoJF />
+          <span className="nom-troupe">Les Jean Farine</span>
         </Link>
 
         <button
@@ -65,8 +66,6 @@ function Header() {
           </li>
         </ul>
       </nav>
-
-      <div id="HeadDecoration"></div>
     </header>
   );
 }

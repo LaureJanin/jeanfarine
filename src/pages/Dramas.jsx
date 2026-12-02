@@ -59,11 +59,13 @@ function Dramas() {
 
   return (
     <section id="dramas">
-      <h1>Nos réalisations</h1>
-
-      <p className="chapeau">
-        Dix pièces montées depuis 1999. Cliquez sur une pièce pour en lire l’histoire.
-      </p>
+      <header className="entete-page">
+        <p className="surtitre">Depuis 1999</p>
+        <h1>Nos réalisations</h1>
+        <p className="chapeau">
+          Dix pièces montées depuis 1999. Cliquez sur une pièce pour en lire l’histoire.
+        </p>
+      </header>
 
       <div className="grid">
         {dramas.map((drama, index) => (
